@@ -1,0 +1,39 @@
+{
+  "name": "@apps/server",
+  "version": "1.0.0",
+  "scripts": {
+    "lint": "tsc --noEmit",
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "test": "vitest"
+  },
+  "main": "src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/export.ts",
+      "import": {
+        "default": "./src/export.ts"
+      },
+      "require": {
+        "default": "./src/export.ts"
+      }
+    }
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.14.1",
+    "@hono/zod-validator": "^0.2.2",
+    "@prisma/client": "6.8.2",
+    "dotenv": "^16.5.0",
+    "hono": "^4.7.9",
+    "jose": "^6.0.11",
+    "moment": "^2.30.1",
+    "prisma": "^6.8.2",
+    "vitest": "^3.1.3",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/bcrypt": "^5.0.2",
+    "@types/node": "^22.10.1",
+    "tsx": "^4.7.1"
+  }
+}
