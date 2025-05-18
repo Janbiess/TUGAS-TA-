@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:vehicle_radar/components/themes.dart';
-import 'package:vehicle_radar/screens/login/login.dart';
+import 'package:vehicle_radar/screens/splash_screen.dart';
 
 void main() {
   runApp(const MyApp());
@@ -19,7 +19,7 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         textTheme: Themes.textTheme,
       ),
-      home: const LoginScreen(),
+      home: const SplashScreen(),
       // home: const HomeScreen(),
     );
   }

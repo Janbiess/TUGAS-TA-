@@ -7,6 +7,7 @@ import moment from "moment";
 import { env } from "./env";
 import { globalErrorMiddleware } from "./middlewares/error.middleware";
 import { notFoundMiddleware } from "./middlewares/notfound.middleware";
+import { createIndexController } from "./controllers";
 
 const app = new Hono();
 
@@ -27,6 +28,8 @@ app.use(
 
 app.onError(globalErrorMiddleware);
 app.notFound(notFoundMiddleware);
+
+app.route("/", createIndexController());
 
 const port = env.PORT;
 

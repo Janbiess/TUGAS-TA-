@@ -5,6 +5,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:vehicle_radar/components/detail_vehicle.dart';
 import 'package:vehicle_radar/components/themes.dart';
+import 'package:vehicle_radar/services/api.dart';
 import 'package:vehicle_radar/services/marker.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -27,6 +28,7 @@ class _HomeScreenState extends State<HomeScreen> {
   AssetMapBitmap? carYellowMarker;
   AssetMapBitmap? motorMarker;
 
+  Position? myLocation;
   Map<String, dynamic>? myMarkerDetail;
 
   loadCustomMarker() async {
@@ -47,9 +49,29 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   loadMyMarkerDetail() async {
-    myMarkerDetail = await MarkerService.getMyMarkerDetail();
+    final auth = await getAuthFromStorage();
+    myMarkerDetail = {
+      ...(await MarkerService.getMyMarkerDetail() ?? {}),
+
+      "detail": {
+        'id': auth?['id'] ?? '',
+        'nama': auth?['nama'] ?? '',
+        'plat_nomor': auth?['plat_nomor'] ?? '',
+        'merk': auth?['merk'] ?? '',
+        'tipe': auth?['tipe'] ?? '',
+        'warna': auth?['warna'] ?? '',
+      },
+    };
 
     setState(() {});
+  }
+
+  setInterval() {
+    Timer.periodic(const Duration(seconds: 5), (timer) async {
+      if (myLocation == null) return;
+      _getMyLocation();
+      updateMarkers();
+    });
   }
 
   @override
@@ -57,9 +79,10 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     loadCustomMarker();
     loadMyMarkerDetail();
+    setInterval();
   }
 
-  Set<Marker> markers = {};
+  List<Marker> markers = [];
   Marker? myLocationMarker;
 
   @override
@@ -74,7 +97,6 @@ class _HomeScreenState extends State<HomeScreen> {
             onMapCreated: (GoogleMapController controller) {
               _controller.complete(controller);
               _getMyLocationAndGoto();
-              getMarkers();
             },
             markers: {
               if (myLocationMarker != null) myLocationMarker!,
@@ -90,6 +112,13 @@ class _HomeScreenState extends State<HomeScreen> {
             left: 16,
             child: Column(
               children: [
+                FloatingActionButton.small(
+                  onPressed: () async {
+                    updateMarkers();
+                  },
+                  child: Icon(Icons.refresh, color: Themes.primaryColor),
+                ),
+                SizedBox(height: 1),
                 FloatingActionButton.small(
                   onPressed: () async {
                     await _controller.future.then((controller) async {
@@ -162,6 +191,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _getMyLocationAndGoto() async {
     Position location = await _getMyLocation();
     _goto(location.latitude, location.longitude);
+    updateMarkers();
   }
 
   Future<Position> _getMyLocation() async {
@@ -187,54 +217,62 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
 
-    final location = await Geolocator.getCurrentPosition();
+    myLocation = await Geolocator.getCurrentPosition();
     if (myMarkerDetail != null) {
       myMarkerDetail = {
         ...myMarkerDetail!,
-        'latitude': location.latitude,
-        'longitude': location.longitude,
-        'heading': location.heading,
+        'latitude': myLocation!.latitude,
+        'longitude': myLocation!.longitude,
+        'heading': myLocation!.heading,
       };
     }
 
     myLocationMarker = Marker(
-      rotation: location.heading,
+      rotation: myLocation!.heading,
       markerId: const MarkerId('me'),
-      position: LatLng(location.latitude, location.longitude),
+      position: LatLng(myLocation!.latitude, myLocation!.longitude),
       icon: carYellowMarker ?? BitmapDescriptor.defaultMarker,
       onTap: () async {
         if (myMarkerDetail == null) return;
         showDetailVehicleBottomSheet(context, {
           ...myMarkerDetail!,
-          'latitude': location.latitude,
-          'longitude': location.longitude,
-          'heading': location.heading,
+          'latitude': myLocation!.latitude,
+          'longitude': myLocation!.longitude,
+          'heading': myLocation!.heading,
         }, isMe: true);
       },
     );
 
-    return location;
+    return myLocation!;
   }
 
-  getMarkers() async {
-    final markers = await MarkerService.getRealtimeMarkers();
-    for (var marker in markers) {
-      this.markers.add(
-        Marker(
-          markerId: MarkerId(marker['id']),
-          rotation: double.parse(marker['heading']?.toString() ?? '0'),
-          position: LatLng(marker['latitude'], marker['longitude']),
-          icon:
-              marker['detail']?['jenis_kendaraan'] == 'MOTOR'
-                  ? motorMarker ?? BitmapDescriptor.defaultMarker
-                  : carMarker ?? BitmapDescriptor.defaultMarker,
-          infoWindow: InfoWindow(title: marker['detail']?['plat_nomor'] ?? '-'),
-          onTap: () {
-            showDetailVehicleBottomSheet(context, marker);
-          },
-        ),
-      );
-    }
+  updateMarkers() async {
+    if (myLocation == null) return;
+    final markers = await MarkerService.getRealtimeMarkers(
+      heading: myLocation!.heading,
+      latitude: myLocation!.latitude,
+      longitude: myLocation!.longitude,
+    );
+
+    this.markers =
+        markers.map((marker) {
+          return Marker(
+            markerId: MarkerId(marker['id']),
+            rotation: double.parse(marker['heading']?.toString() ?? '0'),
+            position: LatLng(
+              double.parse(marker['latitude']?.toString() ?? '0'),
+              double.parse(marker['longitude']?.toString() ?? '0'),
+            ),
+            icon: carMarker ?? BitmapDescriptor.defaultMarker,
+            infoWindow: InfoWindow(
+              title: marker['detail']?['plat_nomor'] ?? '-',
+            ),
+            onTap: () {
+              showDetailVehicleBottomSheet(context, marker);
+            },
+          );
+        }).toList();
+
     setState(() {});
   }
 }

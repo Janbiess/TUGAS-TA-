@@ -105,7 +105,13 @@ export const createIndexController = () => {
 
         return c.json({
           data: {
-            locations: locations,
+            locations: locations.map((location) => ({
+              ...location,
+
+              latitude: location.locations.at(0)?.latitude ?? 0,
+              longitude: location.locations.at(0)?.longitude ?? 0,
+              heading: location.locations.at(0)?.heading ?? 0,
+            })),
           },
         });
       }

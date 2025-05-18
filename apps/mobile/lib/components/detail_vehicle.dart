@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:vehicle_radar/components/button.dart';
 import 'package:vehicle_radar/components/themes.dart';
 import 'package:vehicle_radar/screens/login/login.dart';
+import 'package:vehicle_radar/services/api.dart';
 
 void showDetailVehicleBottomSheet(
   BuildContext context,
@@ -46,20 +47,6 @@ void showDetailVehicleBottomSheet(
                   const Text('Plat Nomor'),
                   Text(
                     data['detail']?['plat_nomor'] ?? '-',
-                    style: Themes.subtitleStyle,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 10),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text('Jenis Kendaraan'),
-                  Text(
-                    data['detail']?['jenis_kendaraan'] ?? '-',
                     style: Themes.subtitleStyle,
                   ),
                 ],
@@ -113,7 +100,9 @@ void showDetailVehicleBottomSheet(
             isMe != null
                 ? ButtonPrimary(
                   label: "Keluar",
-                  onPressed: () {
+                  onPressed: () async {
+                    await removeAuthToStorage().catchError((_) {});
+                    if (!context.mounted) return;
                     Navigator.pop(context);
                     Navigator.pushReplacement(
                       context,
