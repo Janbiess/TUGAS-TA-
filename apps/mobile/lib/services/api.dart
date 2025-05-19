@@ -36,7 +36,7 @@ class AuthInterceptor extends Interceptor {
 Dio apiClient =
     Dio(
         BaseOptions(
-          baseUrl: "http://192.168.1.188:9000",
+          baseUrl: "http://47.129.171.146:18330",
           contentType: "application/json",
         ),
       )
