@@ -41,8 +41,8 @@ describe("register and send locations", () => {
   it("should return last locations of active users ", async () => {
     for (const user of [
       {
-        latitude: -5.379285,
-        longitude: 105.252555,
+        latitude: -5.3789817,
+        longitude: 105.252155,
         heading: 1,
       },
       {
@@ -68,8 +68,8 @@ describe("register and send locations", () => {
     ]) {
       const auth = await client.register.$post({
         json: {
-          nama: Math.random().toString(36).substring(7),
-          plat_nomor: Math.random().toString(36).substring(7),
+          nama: "Kendaraan " + Math.random().toString(36).substring(7),
+          plat_nomor: "BE 1234 AAA",
           merk: "Toyota",
           tipe: "SUV",
           warna: "Hitam",

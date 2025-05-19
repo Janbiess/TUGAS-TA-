@@ -1,4 +1,4 @@
-package com.example.vehicle_radar
+package com.vehicle_radar.app
 
 import io.flutter.embedding.android.FlutterActivity
 

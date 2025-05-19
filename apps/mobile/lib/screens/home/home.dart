@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:vehicle_radar/components/detail_vehicle.dart';
+import 'package:vehicle_radar/components/kendaraan_terdekat_sheet.dart';
 import 'package:vehicle_radar/components/themes.dart';
 import 'package:vehicle_radar/services/api.dart';
 import 'package:vehicle_radar/services/marker.dart';
@@ -67,7 +68,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   setInterval() {
-    Timer.periodic(const Duration(seconds: 5), (timer) async {
+    Timer.periodic(const Duration(seconds: 3), (timer) async {
       if (myLocation == null) return;
       _getMyLocation();
       updateMarkers();
@@ -83,6 +84,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   List<Marker> markers = [];
+  List<Map<String, dynamic>> nearby = [];
   Marker? myLocationMarker;
 
   @override
@@ -107,6 +109,52 @@ class _HomeScreenState extends State<HomeScreen> {
             mapToolbarEnabled: false,
           ),
 
+          // nearby alert
+          if (nearby.isNotEmpty)
+            Positioned(
+              top: 10,
+              right: 16,
+              child: Column(
+                children: [
+                  // FloatingActionButton.large(
+                  //   onPressed: () async {
+                  //     await _controller.future.then((controller) async {
+                  //       await controller.animateCamera(CameraUpdate.zoomIn());
+                  //     });
+                  //   },
+                  //   child: Icon(
+                  //     Icons.warning_rounded,
+                  //     color: Themes.primaryColor,
+                  //   ),
+                  // ),
+                  GestureDetector(
+                    onTap: () async {
+                      showKendaraanTerdekatBottomSheet(context, nearby);
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: Colors.red,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(Icons.warning_rounded, color: Colors.white),
+                          SizedBox(width: 8),
+                          Text(
+                            'Ada ${nearby.length} kendaraan mendekat!',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           Positioned(
             bottom: 50,
             left: 16,
@@ -254,8 +302,10 @@ class _HomeScreenState extends State<HomeScreen> {
       longitude: myLocation!.longitude,
     );
 
+    nearby = [];
     this.markers =
         markers.map((marker) {
+          calculateDistance(marker);
           return Marker(
             markerId: MarkerId(marker['id']),
             rotation: double.parse(marker['heading']?.toString() ?? '0'),
@@ -274,5 +324,24 @@ class _HomeScreenState extends State<HomeScreen> {
         }).toList();
 
     setState(() {});
+  }
+
+  calculateDistance(Map<String, dynamic> marker) {
+    if (myLocation == null) return 0;
+    double distanceInMeters = Geolocator.distanceBetween(
+      myLocation!.latitude,
+      myLocation!.longitude,
+      double.parse(marker['latitude']?.toString() ?? '0'),
+      double.parse(marker['longitude']?.toString() ?? '0'),
+    );
+
+    if (distanceInMeters <= 100) {
+      nearby.add({
+        ...marker,
+        'jarak': '${distanceInMeters.toStringAsFixed(0)} meter',
+      });
+    }
+
+    return distanceInMeters;
   }
 }
