@@ -335,7 +335,7 @@ class _HomeScreenState extends State<HomeScreen> {
       double.parse(marker['longitude']?.toString() ?? '0'),
     );
 
-    if (distanceInMeters <= 100) {
+    if (distanceInMeters <= 30) {
       nearby.add({
         ...marker,
         'jarak': '${distanceInMeters.toStringAsFixed(0)} meter',
