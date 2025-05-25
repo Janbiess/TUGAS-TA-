@@ -77,7 +77,7 @@ export const createIndexController = () => {
               locations: {
                 some: {
                   created_at: {
-                    gte: moment().add(-5, "minutes").toDate(),
+                    gte: moment().add(-10, "seconds").toDate(),
                   },
                 },
               },
