@@ -68,7 +68,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   setInterval() {
-    Timer.periodic(const Duration(seconds: 3), (timer) async {
+    Timer.periodic(const Duration(milliseconds: 500), (timer) async {
       if (myLocation == null) return;
       _getMyLocation();
       updateMarkers();
