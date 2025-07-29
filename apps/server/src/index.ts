@@ -8,6 +8,7 @@ import { env } from "./env";
 import { globalErrorMiddleware } from "./middlewares/error.middleware";
 import { notFoundMiddleware } from "./middlewares/notfound.middleware";
 import { createIndexController } from "./controllers";
+import { prisma } from "./prisma";
 
 const app = new Hono();
 
@@ -32,6 +33,21 @@ app.notFound(notFoundMiddleware);
 app.route("/", createIndexController());
 
 const port = env.PORT;
+
+setInterval(async () => {
+  // clear locations data every 10 minutes
+  try {
+    await prisma.location.deleteMany({
+      where: {
+        created_at: {
+          lt: new Date(Date.now() - 1000 * 60 * 10),
+        },
+      },
+    });
+  } catch (error) {
+    console.error("Error clearing locations data:", error);
+  }
+}, 1000 * 60 * 10);
 
 serve(
   {
