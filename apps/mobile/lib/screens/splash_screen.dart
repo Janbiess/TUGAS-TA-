@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:vehicle_radar/screens/home/home.dart';
-import 'package:vehicle_radar/screens/login/login.dart';
+import 'package:vehicle_radar/screens/landing/landing.dart';
 import 'package:vehicle_radar/services/api.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -32,7 +32,7 @@ class _SplashScreenState extends State<SplashScreen> {
     } else {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => const LoginScreen()),
+        MaterialPageRoute(builder: (context) => const LandingScreen()),
       );
     }
   }
