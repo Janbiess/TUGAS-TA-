@@ -90,7 +90,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Vehicle Radar')),
+      appBar: AppBar(title: Text('Traffix Toll')),
       body: Stack(
         children: [
           GoogleMap(
